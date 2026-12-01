@@ -52,13 +52,13 @@ On large finance programs, architects have traditionally built solution architec
 
 The tooling is only half the story. Large programs divide into teams, and not every team is in the room when decisions get made. Add a design authority that reviews what it is shown rather than what is built, and the real solution ends up shaped by decisions made inside siloed teams, decisions that never make it back into the architecture everyone signed. Nobody sets out to hide anything. The signed-off picture and the running system simply drift apart one reasonable decision at a time.
 
-This is where I think AI earns its place, not by replacing the architect but by doing the part humans are worst at: noticing. An AI that keeps the architecture tied to what is actually built can surface drift as it happens and put it in front of a person to correct, accept or escalate. That kind of benefit is hard to ignore, and it becomes essential once agents start acting on the architecture as if it were true.
+This is where I think AI earns its place, working alongside the architect rather than in place of one. An AI that keeps the architecture tied to what is actually built can surface drift as it happens and put it in front of a person to correct, accept or escalate. The watching is continuous, and the judgment stays with people. That kind of benefit is hard to ignore, and it becomes essential once agents start acting on the architecture as if it were true.
 
 ## Nobody runs a single-vendor process
 
 Grounding agents in SAP's business context is genuinely valuable, but very few finance processes live entirely inside one platform, and the ones that matter most almost never do.
 
-Take record-to-report. Transactions start in S/4HANA, bank statements arrive from treasury platforms, intercompany data may come from another ERP picked up in an acquisition, consolidation might run somewhere else, and reporting lands in a warehouse and a BI tool. Some of those hops are integrations, some are ETL jobs, and at least one is usually still a person with a spreadsheet.
+Take record-to-report. Transactions start in S/4HANA, bank statements arrive from treasury platforms, intercompany data may come from another ERP picked up in an acquisition, consolidation might run somewhere else, and reporting lands in a warehouse and a BI tool. Some of those hops are integrations, some are ETL jobs, and at least one is usually a step someone carries by hand in a spreadsheet.
 
 Every platform vendor will build excellent agents for its own territory. The trouble sits between territories, in the interfaces, the hand-offs and the manual bridges nobody drew, which is exactly where processes break and exactly what no single vendor's context layer can see on its own. It's the last-mile problem, just moved inside the enterprise.
 
@@ -74,7 +74,7 @@ Every agent, whoever built it, reads from the same cross-system picture: the pla
 
 Before deciding which processes go to agents, I'd ask architects to answer three questions for each one. If you can't answer them today, that's your first AI project, not the agent.
 
-1. **What does it touch, end to end?** Every system, interface, data object and manual step from first input to final report, the standard objects in the core as well as the custom developments, and the bridges that are still people.
+1. **What does it touch, end to end?** Every system, interface, data object and manual step from first input to final report, the standard objects in the core as well as the custom developments, and the steps that people carry by hand.
 2. **Who owns each hop?** The business owner, the technical owner and whoever approves change, for every step and interface. Then decide which hops an agent may act on, which it may only read, and which always need a human.
 3. **How will you know when it changes?** Not at the next annual review. A change request, a new interface or a moved batch job should update the picture the agents work from before they act on the old one. This is the question most organizations can't answer.
 
@@ -88,7 +88,7 @@ For most of enterprise IT's history, out-of-date architecture was an inconvenien
 
 The organizations that get the most out of Claude on SAP, or any other agent platform, won't be the ones with the most agents. They'll be the ones that can say at any moment how their processes actually run across systems, who owns each step, and what changed since the last sign-off.
 
-That changes what leadership looks like. Title and hierarchy used to protect a leader who didn't know the detail, and that protection is wearing thin. When agents act on the enterprise's picture of itself, the most valuable person in the room is the one who can say, with evidence, "here is what will actually happen when this agent runs". Holding the ground truth is becoming a leadership skill, not just a technical one.
+That changes what leadership looks like. Leaders have always relied on their teams for the detail, and now that detail can travel with them. When agents act on the enterprise's picture of itself, the most valuable person in the room is the one who can say, with evidence, "here is what will actually happen when this agent runs". Holding the ground truth is becoming a leadership skill, not just a technical one.
 
 ## Where to start
 
