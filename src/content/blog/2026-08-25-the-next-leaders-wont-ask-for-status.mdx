@@ -14,25 +14,25 @@ draft: false
 publishMode: blog-first
 ---
 
-Ask a senior leader how their biggest program is going and they will tell you what the deck said. The deck came from a rollup, the rollup came from team summaries, and the summaries came from people describing their own work in the best available light, so by the time truth reaches the top it is three translations old and freshly painted. Delivery people even have a name for the result: watermelon reporting, green on the outside and red on the inside.
+Ask a senior leader how their biggest program is going and they will tell you what the deck said. The deck came from a rollup, the rollup came from team summaries, and each summary compressed a week of real work into a few lines, so by the time the picture reaches the top it is three translations old and most of its detail is gone. Delivery teams know the effect well enough to have a name for it: watermelon reporting, green on the outside and red on the inside.
 
-Nobody designed this to deceive. Status reporting is simply a telemetry system built out of people, and it behaves exactly the way you would expect such a system to behave.
+Nobody designed this to deceive, and the people in it are doing careful work. Status reporting simply asks people to be the sensors of a telemetry system, on top of their real jobs, and no one can sense everything at once.
 
 ## Why status works this way
 
-A large program generates far more signal than any leader can consume: code, configurations, test results, defects, interface changes, vendor deliverables, a hundred meetings a week. No executive can read it all. Someone has to compress it, and for decades that compression could only be done by humans whose summaries carry two costs that no amount of process discipline removes.
+A large program generates far more signal than any leader can consume: code, configurations, test results, defects, interface changes, vendor deliverables, a hundred meetings a week. No executive can read it all. Someone has to compress it, and for decades that compression could only be done by hand and on a calendar, which carries two costs that no amount of process discipline removes.
 
-The first is delay because status moves on a reporting cadence: weekly at best and monthly for the committees that matter. This means a problem born on a Tuesday can take three weeks to reach the person with the authority to fix it. The second is bias because every hop in the chain is a person with a stake in how the story lands and nobody reports their own work-stream red while there is still a chance of fixing it quietly. This is not actually wrong because it's rational behavior inside a system where the messenger owns the message.
+The first is delay because status moves on a reporting cadence: weekly at best and monthly for the committees that matter. This means a problem born on a Tuesday can take three weeks to reach the person with the authority to fix it. The second is distance because every hop in the chain is a summary of a summary, and the people closest to a problem are usually already working on the fix before it is worth a line in the deck. That is good judgment, not concealment: it is what responsible owners do inside a system where the messenger owns the message.
 
-Add the two together and you get the defining property of large-program leadership today: reactive by construction. Leaders learn about problems only after those problems have grown large enough to survive three rounds of summarization and the steering committee becomes the place where surprises get announced rather than prevented.
+Add the two together and you get the defining property of large-program leadership today: reactive by construction. Problems reach leaders only after they have grown large enough to survive three rounds of summarization, and the steering committee becomes the place where surprises get announced rather than prevented.
 
 ## What AI changes
 
 Execution now leaves a continuous digital exhaust of repositories, pipelines, ticket systems, test runs, integration environments, design documents, and meeting transcripts, which means the evidence of how a program is actually going exists in full at all times. It has simply never been readable by one mind.
 
-AI can read all of it continuously and synthesize what no human rollup can, which is live status linked to evidence. Not "the team reports on track" but "this interface spec changed nine days ago and the consuming team's code hasn't moved, these tests have been red since Tuesday and this work-stream's throughput dropped by a third the week its lead went on leave." Status stops being testimony and becomes telemetry.
+AI can read all of it continuously and give people what no manual rollup has the time to produce, which is live status linked to evidence. Not "the team reports on track" but "this interface spec changed nine days ago and the consuming team's code hasn't moved, these tests have been red since Tuesday and this work-stream's throughput dropped by a third in a week when it was short-handed." Status stops being testimony and becomes telemetry.
 
-That distinction sounds small yet it changes the physics of decision-making. With testimony, variance surfaces late and is pre-interpreted, so leaders react; with telemetry, variance surfaces as it forms while the options for dealing with it are still cheap. The intervention that costs a conversation in week two costs a replan in week ten and a write-off in week thirty, so decision latency stops being governed by the reporting calendar and starts being governed by how fast the signal moves. The status meeting either dies or turns into what it always pretended to be, a decision meeting.
+That distinction sounds small yet it changes the physics of decision-making. With testimony, variance surfaces late and already summarized, so leaders can only react; with telemetry, variance surfaces as it forms while the options for dealing with it are still cheap. The intervention that costs a conversation in week two costs a replan in week ten and a write-off in week thirty, so decision latency stops being governed by the reporting calendar and starts being governed by how fast the signal moves. The status meeting either dies or turns into what it always pretended to be, a decision meeting.
 
 ```mermaid
 flowchart TD
@@ -40,7 +40,7 @@ flowchart TD
     B --> C["Live status +<br/>evidence"]
     C --> D["Leader sees<br/>variance forming"]
     D --> E["Decision: week 2<br/>(low cost)"]
-    C -.->|"Old path"| F["Human rollup<br/>chain"]
+    C -.->|"Old path"| F["Manual rollup<br/>chain"]
     F --> G["Leader sees<br/>surprise"]
     G --> H["Decision: week 10+<br/>(high cost)"]
 ```
@@ -49,7 +49,7 @@ flowchart TD
 
 This isn't an argument for replacing program managers, it's an argument for relocating them. Today the best PMs spend most of their week assembling truth, chasing updates, reconciling versions of events, and formatting the rollup, and that work evaporates when observation is continuous, leaving behind the part that was always the actual job: acting on what the signal says, negotiating the fix, re-sequencing the plan.
 
-It also frees the messengers, because when the system reports the red, no individual has to choose between candor and self-preservation. The healthiest thing live telemetry does is depoliticize bad news, since bad news stops arriving with a name attached.
+It also lifts a weight from the messengers, because when the system reports the red, no one has to carry bad news up the chain alone. The healthiest thing live telemetry does is depoliticize bad news, since bad news stops arriving with a name attached.
 
 ## The part that's hard
 
