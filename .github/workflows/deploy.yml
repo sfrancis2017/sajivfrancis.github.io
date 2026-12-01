@@ -87,6 +87,38 @@ jobs:
             && echo "Chat re-ingest triggered (site corpus)." \
             || echo "Chat re-ingest trigger failed (non-fatal)."
 
+      # Listen on the writing pages (personal-chat plan 14): ask the chat worker
+      # which posts' clips are stale (new or edited since the last build), then
+      # build them — the post is read word for word (no model), in the Grok voice.
+      # Same shape as the docs site's step: capped per run (NARRATION_CAP posts),
+      # each post built in bounded requests looped on `remaining`, non-fatal,
+      # STOP on a no-credit error from the speech provider. Post-deploy on
+      # purpose: the worker reads the LIVE narration-source.json. Skips silently
+      # without CHAT_INGEST_TOKEN (the same secret as the re-ingest step above).
+      - name: Build listen clips (stale posts)
+        env:
+          CHAT_INGEST_TOKEN: ${{ secrets.CHAT_INGEST_TOKEN }}
+          NARRATION_CAP: "1"
+        run: |
+          if [ -z "$CHAT_INGEST_TOKEN" ]; then echo "CHAT_INGEST_TOKEN not set -- skipping listen clips."; exit 0; fi
+          W=https://chat-worker.sfrancis2017.workers.dev
+          stale=$(curl -sS -H "Authorization: Bearer $CHAT_INGEST_TOKEN" "$W/api/narration/warm?site=writing" | python3 -c 'import sys,json; d=json.load(sys.stdin); print("\n".join(d.get("stale",[])[:int(sys.argv[1])])); print("::notice::listen clips: %s/%s ready, %s stale" % (d.get("ready"), d.get("total"), len(d.get("stale",[]))), file=sys.stderr)' "$NARRATION_CAP" || true)
+          n=0; f=0
+          for slug in $stale; do
+            # Bounded speech calls per request; loop on `remaining`.
+            round=0; failed=""; built=0
+            while :; do
+              round=$((round+1))
+              out=$(curl -sS -X POST -H "Authorization: Bearer $CHAT_INGEST_TOKEN" -H "Content-Type: application/json" -d "{\"slug\":\"$slug\",\"site\":\"writing\"}" "$W/api/narration/build" || echo '{"error":"curl failed"}')
+              read -r b rem fl <<< "$(echo "$out" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(len(d.get("built",[])), d.get("remaining",0), ";".join(x["id"]+":"+x["error"][:80] for x in d.get("failed",[])) or "-")' 2>/dev/null || echo "0 0 parse-error")"
+              built=$((built+b)); [ "$fl" != "-" ] && failed="$failed $fl"
+              if echo "$out" | grep -q '"error":"tts 40[23]'; then echo "::warning::STOP: the speech provider reports no credit -- top up xAI and re-run (exit 0 here: a red deploy job would skip IndexNow)"; exit 0; fi
+              [ "$rem" = "0" ] || [ "$round" -ge 8 ] && break
+            done
+            if [ -z "$failed" ]; then n=$((n+1)); echo "ok   $slug  $built built in $round round(s)"; else f=$((f+1)); echo "FAIL $slug  $built built, failed:$failed"; fi
+          done
+          echo "listen clips: $n posts built clean, $f with failures (non-fatal)"
+
   # Ping IndexNow (Bing + Yandex + others) with the live URL list after each
   # deploy, so new/updated pages get discovered near-instantly. Runs after the
   # site is live so the URLs and the key file are reachable for verification.

@@ -101,6 +101,9 @@ const articleJsonLd = article
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Optional per-page head content (e.g. an import map, which must come
+         before any module script). Empty on every page that does not fill it. -->
+    <slot name="head" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <!-- Allow large image previews in Google Search/Discover — required for

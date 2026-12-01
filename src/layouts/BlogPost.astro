@@ -8,6 +8,7 @@ import PostNav from '@/components/PostNav.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import { tagToSlug, buildPostUrl } from '@/lib/utils';
 import { categoryLabel } from '@/lib/categories';
+import { isNarratable, narrationSlug } from '@/lib/narration';
 import type { CollectionEntry } from 'astro:content';
 
 interface Heading {
@@ -77,6 +78,11 @@ const askThis = JSON.stringify({ pins: [postUrl], label: title, q: '' });
 // XSS-safe JSON data island: escape `<` so a literal "</script>" can't close
 // the tag early. JSON.parse decodes < back to <.
 const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
+// Listen (personal-chat plan 14): editorial posts only. The player asks the
+// chat worker for this post's clips and stays hidden when there are none.
+const listen = isNarratable(post.data);
+const listenSlug = narrationSlug(post);
+const listenUrl = `${postUrl}#listen`;
 ---
 
 <BaseLayout
@@ -88,6 +94,19 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
     modifiedTime: (updatedDate ?? pubDate).toISOString(),
   }}
 >
+  {listen && (
+    <Fragment slot="head">
+      <!-- three.js for the reader avatar (loaded only when a clip plays); same map as the stage. -->
+      <script type="importmap" is:inline>
+        {
+          "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          }
+        }
+      </script>
+    </Fragment>
+  )}
   <ReadingProgress />
   <TableOfContents headings={headings} />
 
@@ -123,6 +142,13 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
           <span>Ask about this post</span>
         </button>
+        {listen && <span aria-hidden="true" data-listen-only hidden>·</span>}
+        {listen && (
+          <button type="button" id="listen-btn" hidden aria-expanded="false" aria-controls="narration-player" class="normal-case tracking-normal inline-flex items-center gap-1 hover:text-[var(--color-fg)] no-underline bg-transparent border-0 p-0 cursor-pointer" title="Listen to this post, read aloud section by section">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            <span>Listen</span>
+          </button>
+        )}
       </div>
 
       <h1 class="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
@@ -170,6 +196,9 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
           </ul>
         )
       }
+      {listen && (
+        <div id="narration-player" class="narration-player" data-slug={listenSlug} hidden role="region" aria-label="Listen to this post"></div>
+      )}
     </header>
 
     {
@@ -256,6 +285,22 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
           </svg>
           <span data-share-copy-label>Copy link</span>
         </button>
+        {listen && (
+          <button
+            type="button"
+            data-share-copy={listenUrl}
+            data-listen-only
+            hidden
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md border border-[var(--color-border)] hover:border-[var(--color-fg-muted)] text-[var(--color-fg)] cursor-pointer"
+            aria-label="Copy listen link"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <span data-share-copy-label>Copy listen link</span>
+          </button>
+        )}
       </div>
     </section>
 
@@ -298,7 +343,23 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
   {showPdf && (
     <script id="pdf-source" type="application/json" is:inline set:html={pdfSourceJson} />
   )}
+
+  {listen && (
+    <div id="reader-seat" class="reader-seat" hidden>
+      <div class="reader-canvas" role="img" aria-label="Mason, the reader, reading this post aloud"></div>
+      <div class="reader-label" aria-hidden="true"></div>
+    </div>
+  )}
 </BaseLayout>
+
+<script>
+  // Listen (personal-chat plan 14): player + the reader avatar. Both do nothing
+  // on a post without the player mount, or when the post has no clips yet.
+  import { initNarration } from '@/scripts/narration-player.js';
+  import { initReaderAvatar } from '@/scripts/reader-avatar.js';
+  initNarration(); initReaderAvatar();
+  document.addEventListener('astro:page-load', () => { initNarration(); initReaderAvatar(); });
+</script>
 
 <script>
   import { initPdfExport } from '@/scripts/pdf-export.js';
@@ -311,9 +372,8 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
     .querySelector('[data-print-trigger]')
     ?.addEventListener('click', () => window.print());
 
-  // Copy-link share button
-  const copyBtn = document.querySelector<HTMLButtonElement>('[data-share-copy]');
-  copyBtn?.addEventListener('click', async () => {
+  // Copy-link share buttons (the post link, and the listen link when shown)
+  document.querySelectorAll<HTMLButtonElement>('[data-share-copy]').forEach((copyBtn) => copyBtn.addEventListener('click', async () => {
     const url = copyBtn.dataset.shareCopy;
     const label = copyBtn.querySelector<HTMLElement>('[data-share-copy-label]');
     if (!url) return;
@@ -328,7 +388,7 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
       // Clipboard API can fail under some permissions — show URL in a prompt
       window.prompt('Copy this URL:', url);
     }
-  });
+  }));
 </script>
 
 <script>
@@ -643,3 +703,51 @@ const pdfSourceJson = JSON.stringify(pdfSource).replace(/</g, '\\u003c');
       .catch((err) => console.warn(err));
   }
 </script>
+
+<style is:global>
+  /* Listen (personal-chat plan 14) — the player markup is built by
+     narration-player.js, so these are global. Site tokens only. */
+  .narration-player { margin: 1.5rem 0 0; padding: 0.875rem 1rem; border: 1px solid var(--color-border); border-radius: 0.375rem; background: var(--color-bg-elevated); font-size: 0.875rem; color: var(--color-fg); }
+  .narration-player[hidden] { display: none; }
+  .narration-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; margin-bottom: 0.6rem; }
+  .narration-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-fg-subtle); margin-right: auto; }
+  .narration-player button { font: inherit; cursor: pointer; border: 1px solid var(--color-border); background: transparent; color: var(--color-fg); border-radius: 0.375rem; padding: 0.2rem 0.65rem; line-height: 1.5; }
+  .narration-player button:hover { border-color: var(--color-fg-muted); }
+  .narration-player button:focus-visible, .toc-play:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .narration-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .narration-clip { display: flex; align-items: center; gap: 0.6rem; padding: 0.2rem 0.3rem; border-radius: 0.375rem; }
+  .narration-clip.level-3 { padding-left: 1.6rem; }
+  .narration-clip.current { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+  .narration-clip .narration-play { min-width: 2.25rem; text-align: center; padding: 0.15rem 0.4rem; }
+  .narration-clip-title { flex: 1 1 auto; min-width: 0; color: var(--color-fg-muted); }
+  .narration-clip.current .narration-clip-title { color: var(--color-fg); }
+  .narration-clip-time { color: var(--color-fg-subtle); font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+  .narration-transcript { margin: 0.75rem 0 0; padding: 0.5rem 0.75rem; border-left: 3px solid var(--color-accent); color: var(--color-fg-muted); white-space: pre-wrap; max-height: 16rem; overflow-y: auto; font-family: var(--font-serif); font-size: 0.95rem; line-height: 1.6; }
+  .narration-status { margin: 0.5rem 0 0; color: var(--color-fg-subtle); font-size: 0.8rem; }
+  /* The playing section's heading. */
+  .prose :is(h2, h3).narration-current { background: color-mix(in srgb, var(--color-accent) 12%, transparent); border-radius: 0.25rem; box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--color-accent) 12%, transparent); transition: background 0.3s, box-shadow 0.3s; }
+  /* ▶ beside the contents entries (wide screens). */
+  li.has-toc-play { display: flex; align-items: baseline; gap: 0.35rem; }
+  li.has-toc-play > a { flex: 1 1 0; }
+  .toc-play { font: inherit; font-size: 0.65rem; cursor: pointer; padding: 0 0.3rem; border: 1px solid var(--color-border); border-radius: 0.25rem; background: transparent; color: var(--color-fg-subtle); line-height: 1.6; }
+  .toc-play:hover, .toc-play.current { color: var(--color-accent); border-color: var(--color-accent); }
+  /* Reader avatar Mason (plan 14 S6): fixed, outside the article flow. */
+  .reader-seat { opacity: 0; transition: opacity 0.5s; pointer-events: none; z-index: 20; }
+  .reader-seat.on { opacity: 1; }
+  .reader-seat[hidden] { display: none; }
+  .reader-seat[data-where="side"] { position: fixed; }
+  .reader-seat[data-where="side"] .reader-canvas { width: 100%; aspect-ratio: 3 / 4; max-height: 270px; }
+  .reader-seat[data-where="corner"] { position: fixed; left: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); width: 104px; padding: 4px; border-radius: 0.75rem; background: var(--color-bg-elevated); border: 1px solid var(--color-border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); }
+  .reader-seat[data-where="corner"] .reader-canvas { width: 96px; height: 128px; }
+  .reader-seat[data-where="corner"] .reader-label { display: none; }
+  .reader-seat[data-where="corner"].on.over-text { opacity: 0.45; }
+  .reader-canvas { position: relative; overflow: hidden; border-radius: 0.5rem; }
+  .reader-canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+  .reader-seat.loading .reader-canvas { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+  .reader-label { margin-top: 0.35rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--color-fg-subtle); text-align: center; min-height: 1.2em; }
+  .reader-seat.failed { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reader-seat, .prose :is(h2, h3).narration-current { transition: none; }
+  }
+  @media print { .narration-player, .reader-seat, #listen-btn { display: none !important; } }
+</style>
