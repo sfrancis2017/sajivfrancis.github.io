@@ -98,7 +98,7 @@ jobs:
       - name: Build listen clips (stale posts)
         env:
           CHAT_INGEST_TOKEN: ${{ secrets.CHAT_INGEST_TOKEN }}
-          NARRATION_CAP: "1"
+          NARRATION_CAP: "25"
         run: |
           if [ -z "$CHAT_INGEST_TOKEN" ]; then echo "CHAT_INGEST_TOKEN not set -- skipping listen clips."; exit 0; fi
           W=https://chat-worker.sfrancis2017.workers.dev

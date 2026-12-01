@@ -1,0 +1,101 @@
+---
+title: "Agents Will Act on Your Architecture. Is It Still True?"
+subtitle: "The model question is settling. What agents act on, and whether it is still true, is the harder one."
+description: "With Claude inside SAP's Business AI Platform, the model is becoming a platform decision. The work left for architects, CIOs and CFOs is the ground truth agents act on: context, boundaries and drift across systems."
+pubDate: 2026-12-01
+category: "architecture"
+coverImage: "/img/og-default.png"
+coverAlt: "Sajiv Francis editorial card"
+tags:
+  - "AI Agents"
+  - "Enterprise Architecture"
+  - "SAP"
+  - "S/4HANA"
+  - "Finance"
+draft: false
+publishMode: blog-first
+---
+
+For the last couple of years, most AI conversations in enterprise IT have circled one question: which model do we bet on. That question is quietly settling, not because anyone won the argument but because the platforms are making the call for us. When SAP brings Claude into its Business AI Platform, the model inside your ERP becomes a platform decision, made upstream, long before it reaches your steering committee.
+
+What's left is the harder question, and it lands squarely on architects and the leaders they report to: what will these agents act on, and is it still true?
+
+I've spent a good part of the last few years building with Claude on S/4HANA finance problems, the unglamorous ones: product costing, Material Ledger, allocations, period-end close. This is what that work taught me, and what I'd want finance architects, CIOs and CFOs to think about before the agents show up.
+
+## What actually got announced
+
+SAP used Sapphire in May 2026 to pull its Business Technology Platform, Business Data Cloud and Business AI into a single SAP Business AI Platform, with an Autonomous Suite on top that puts agents inside the applications people already use ([CIO Dive](https://ciodive.com/news/sap-creates-single-platform-enterprise-ai/820015)).
+
+Claude sits in that foundation twice: as a model inside the platform, and as an extension of Joule. The plumbing is MCP, which means Claude-powered agents can coordinate across S/4HANA, SuccessFactors, Ariba and whatever else is connected ([SAP News](https://news.sap.com/2026/05/sap-anthropic-to-bring-claude-sap-business-ai-platform/), [ERP Today](https://erp.today/sap-anthropic-claude-joule-mcp/)). SAP's own examples are the ones finance people will recognize: closing the books at quarter-end, rerouting a supplier order mid-shipment.
+
+The emphasis throughout is on grounding agents in business context: process rules, approval hierarchies, transaction history. That's the right instinct. It's also where the real work starts, and most of that work isn't SAP's to do.
+
+![The SAP and Anthropic announcement at a glance: SAP applications, Claude reasoning inside Joule, agents and people, coordinated over MCP on the SAP Business AI Platform](/img/blog/agents-will-act-on-your-architecture/sap-anthropic-announcement.png)
+
+*The SAP and Anthropic announcement at a glance.*
+
+In SAP's model, the context comes from SAP's own platform. The next sections are about what sits outside it.
+
+## The model is rarely the hard part
+
+When I built with Claude on finance processes, the model's reasoning was almost never the bottleneck. What held solutions back were the same three things that hold back any automation, the difference being that agents now fail faster.
+
+**1. Context.** An agent closing the books needs more than access to tables, it needs the process as it actually runs: which company codes settle first, which variances are normal in March and alarming in June, who signs off and in what order. Costing is a good example. A Material Ledger run depends on upstream postings, valuation settings and timing across plants, which means an agent that can see the data but not the process will give you a confident, well-formatted, wrong answer.
+
+**2. Boundaries.** The moment an agent can act rather than just answer, the questions change: which systems can it touch, what can it change versus only read, and which actions need a human, and whose? These are architecture decisions, not prompt decisions. If they live in someone's head or on a slide from the design phase, the agent has no way of respecting them.
+
+**3. Drift.** The architecture that was signed off in design is not the one running six months after go-live. Change requests add interfaces, a workaround quietly becomes permanent, a batch job moves from daily to weekly, and the documentation rarely follows. Humans cope with drift because they ask around. Agents act on the picture they were handed, which means a stale picture now produces mistakes at machine speed.
+
+## Where drift actually comes from
+
+On large finance programs, architects have traditionally built solution architectures in Visio, Bizzdesign, draw.io and similar tools, and those diagrams start going stale almost as soon as they're signed off. The program changes, change requests pile up, and developers sometimes build an alternate solution to get past a blocker, which works, ships, and is never traced back to the design. By the time anyone tries to reconcile the architecture with what was actually built, the gap has turned into its own project.
+
+The tooling is only half the story. Large programs divide into teams, and not every team is in the room when decisions get made. Add a design authority that reviews what it is shown rather than what is built, and the real solution ends up shaped by decisions made inside siloed teams, decisions that never make it back into the architecture everyone signed. Nobody sets out to hide anything. The signed-off picture and the running system simply drift apart one reasonable decision at a time.
+
+This is where I think AI earns its place, not by replacing the architect but by doing the part humans are worst at: noticing. An AI that keeps the architecture tied to what is actually built can surface drift as it happens and put it in front of a person to correct, accept or escalate. That kind of benefit is hard to ignore, and it becomes essential once agents start acting on the architecture as if it were true.
+
+## Nobody runs a single-vendor process
+
+Grounding agents in SAP's business context is genuinely valuable, but very few finance processes live entirely inside one platform, and the ones that matter most almost never do.
+
+Take record-to-report. Transactions start in S/4HANA, bank statements arrive from treasury platforms, intercompany data may come from another ERP picked up in an acquisition, consolidation might run somewhere else, and reporting lands in a warehouse and a BI tool. Some of those hops are integrations, some are ETL jobs, and at least one is usually still a person with a spreadsheet.
+
+Every platform vendor will build excellent agents for its own territory. The trouble sits between territories, in the interfaces, the hand-offs and the manual bridges nobody drew, which is exactly where processes break and exactly what no single vendor's context layer can see on its own. It's the last-mile problem, just moved inside the enterprise.
+
+So the agent's view of a process has to cross the same boundaries the process crosses, and someone has to own that cross-system picture. In most organizations that falls to architecture, whether or not anyone has given it the mandate.
+
+![Agents, ground truth and the process underneath: SAP, other vendors' and in-house agents all read one cross-system ground truth, which is compared continuously against a finance process running across many systems and updated by change signals](/img/blog/agents-will-act-on-your-architecture/cross-system-ground-truth.png)
+
+*Agents, ground truth and the process underneath.*
+
+Every agent, whoever built it, reads from the same cross-system picture: the plan, compared continuously against what actually runs, and updated when something changes.
+
+## Three questions before you hand anything to an agent
+
+Before deciding which processes go to agents, I'd ask architects to answer three questions for each one. If you can't answer them today, that's your first AI project, not the agent.
+
+1. **What does it touch, end to end?** Every system, interface, data object and manual step from first input to final report, the standard objects in the core as well as the custom developments, and the bridges that are still people.
+2. **Who owns each hop?** The business owner, the technical owner and whoever approves change, for every step and interface. Then decide which hops an agent may act on, which it may only read, and which always need a human.
+3. **How will you know when it changes?** Not at the next annual review. A change request, a new interface or a moved batch job should update the picture the agents work from before they act on the old one. This is the question most organizations can't answer.
+
+The first two are documentation discipline. The third is a capability: the plan has to be compared continuously with what actually runs, the way an engineer reads telemetry rather than waiting for someone to report a fault.
+
+## For CIOs and CFOs: stale architecture is now an operating risk
+
+Agents don't fix unclear processes, they accelerate them, mistakes included.
+
+For most of enterprise IT's history, out-of-date architecture was an inconvenience: it slowed onboarding, made change requests harder to estimate, and people simply routed around it. In an agentic enterprise it becomes an operating risk, because an agent acting on a stale process map can post, reroute or approve the wrong thing quickly and with complete confidence.
+
+The organizations that get the most out of Claude on SAP, or any other agent platform, won't be the ones with the most agents. They'll be the ones that can say at any moment how their processes actually run across systems, who owns each step, and what changed since the last sign-off.
+
+That changes what leadership looks like. Title and hierarchy used to protect a leader who didn't know the detail, and that protection is wearing thin. When agents act on the enterprise's picture of itself, the most valuable person in the room is the one who can say, with evidence, "here is what will actually happen when this agent runs". Holding the ground truth is becoming a leadership skill, not just a technical one.
+
+## Where to start
+
+SAP and Anthropic have taken a lot of the model and platform question off the table for SAP customers. What they can't take off the table is each enterprise's responsibility to know its own processes.
+
+If I were starting tomorrow, I'd pick one finance process worth handing to agents (period-end close and intercompany are good candidates) and answer the three questions for it: map every hop, name every owner, and decide how change will be detected. That one exercise will tell you more about your agent readiness than any vendor demo.
+
+I'm curious how other SAP finance and architecture teams are approaching this. Are you still choosing models, or already mapping what your agents will touch?
+
+> The model is the easy part now. The ground truth it acts on is the job.
