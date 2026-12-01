@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Images to PDF" description="Combine JPG/PNG images into a single PDF in your browser — reorder, choose page size and margins." mainClass="max-w-4xl">
+<BaseLayout title="Images to PDF" description="Combine JPG/PNG images into a single PDF in your browser: reorder, choose page size and margins." mainClass="max-w-4xl">
   <article class="tool">
     <header class="thead">
       <p class="kick">Tools · Organize</p>
@@ -45,7 +45,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       $('settings').style.display = items.length ? '' : 'none';
       $('count').textContent = items.length || '';
       $('go').disabled = items.length < 1;
-      $('status').textContent = items.length < 1 ? 'Add images to begin.' : `Ready — ${items.length} image(s).`;
+      $('status').textContent = items.length < 1 ? 'Add images to begin.' : `Ready: ${items.length} image(s).`;
       $('summary').classList.remove('on');
     }
     function add(files) {

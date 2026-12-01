@@ -53,7 +53,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     async function render() {
       const code = $('code').value.trim(); if (!code) return;
       try { const mer = await mermaidLib(); const { svg } = await mer.render('m' + Math.random().toString(36).slice(2), code); $('preview').innerHTML = svg; }
-      catch (e) { $('preview').innerHTML = `<div class="err">Diagram didn't parse — edit the code and re-render.<br><small>${(e.message || e).toString().replace(/</g, '&lt;').slice(0, 200)}</small></div>`; }
+      catch (e) { $('preview').innerHTML = `<div class="err">Diagram didn't parse. Edit the code and re-render.<br><small>${(e.message || e).toString().replace(/</g, '&lt;').slice(0, 200)}</small></div>`; }
     }
 
     $('go').addEventListener('click', async () => {
@@ -72,7 +72,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         $('code').value = (j.mermaid || '').trim();
         $('result').hidden = false;
         await render();
-        $('status').textContent = 'Done — edit the code if needed, then re-render.';
+        $('status').textContent = 'Done. Edit the code if needed, then re-render.';
       } catch (e) { $('status').textContent = 'Error: ' + (e.message || e); } finally { $('go').disabled = false; }
     });
 

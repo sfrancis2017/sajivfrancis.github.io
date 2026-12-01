@@ -93,7 +93,7 @@ China	30000	23"></textarea>
           <button class="btn" id="pngBtn">Download PNG</button>
           <button class="btn" id="fenceBtn">Copy chart fence</button>
         </div>
-        <div class="hint">The <code>chart</code> fence pastes straight into the chat or a whitepaper — they render it inline (and it can be embedded in slide/PPT exports).</div>
+        <div class="hint">The <code>chart</code> fence pastes straight into the chat or a whitepaper, and they render it inline (and it can be embedded in slide/PPT exports).</div>
       </section>
     </div>
   </article>
@@ -254,7 +254,7 @@ South Africa\t20000\t14`;
     function getToken() {
       let t = localStorage.getItem('tools-access-token');
       if (t) return t;
-      if (confirm('Matplotlib/Seaborn render on the tools server needs owner mode.\n\nOK = sign in with Access SSO (one-time; you’ll return here — do it before entering data).\nCancel = paste your TOOLS token manually.')) {
+      if (confirm('Matplotlib/Seaborn render on the tools server needs owner mode.\n\nOK = sign in with Access SSO (one-time; you’ll return here, so do it before entering data).\nCancel = paste your TOOLS token manually.')) {
         ownerSsoLogin();
         return null; // navigating away to sign in
       }
@@ -289,15 +289,15 @@ South Africa\t20000\t14`;
           setStatus('Rendered (interactive).');
         } else {
           const spec = buildBackend(type, roles, title);
-          if (!spec) { setStatus(`${library} doesn't support ${type} — switch to Plotly.`); return; }
+          if (!spec) { setStatus(`${library} doesn't support ${type}. Switch to Plotly.`); return; }
           const token = getToken(); if (!token) { setStatus('Owner token required for Matplotlib/Seaborn.'); return; }
           setStatus('Rendering on server…');
           const r = await fetch(`${API_BASE}/chart/render`, {
             method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({ library, spec, output: 'png' }),
           });
-          if (r.status === 401) { localStorage.removeItem('tools-access-token'); throw new Error('Token rejected — Matplotlib/Seaborn need your TOOLS token (distinct from the chat token). Render again to re-enter it.'); }
-          if (!r.ok) throw new Error(`${r.status} — ${(await r.text()).slice(0, 200)}`);
+          if (r.status === 401) { localStorage.removeItem('tools-access-token'); throw new Error('Token rejected. Matplotlib/Seaborn need your TOOLS token (distinct from the chat token). Render again to re-enter it.'); }
+          if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
           const out = await r.json();
           const div = byId('result');
           div.classList.remove('has-plot');
@@ -328,8 +328,8 @@ South Africa\t20000\t14`;
       const text = last.library === 'plotly'
         ? '```plotly\n' + JSON.stringify(last.spec) + '\n```'
         : '```chart\n' + JSON.stringify({ library: last.library, title: last.title || undefined, spec: last.spec }) + '\n```';
-      try { await navigator.clipboard.writeText(text); setStatus('Chart fence copied — paste into the chat or a whitepaper.'); }
-      catch { setStatus('Copy failed — your browser blocked clipboard access.'); }
+      try { await navigator.clipboard.writeText(text); setStatus('Chart fence copied. Paste into the chat or a whitepaper.'); }
+      catch { setStatus('Copy failed: your browser blocked clipboard access.'); }
     }
 
     // ---- Wiring --------------------------------------------------------------
@@ -353,11 +353,11 @@ South Africa\t20000\t14`;
         const url = gs ? `https://docs.google.com/spreadsheets/d/${gs[1]}/export?format=csv` : u;
         const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`);
         byId('data').value = await r.text(); doParse();
-      } catch (e) { setStatus(`Fetch failed: ${e.message} — source must allow CORS (GitHub raw / public Sheets do).`); }
+      } catch (e) { setStatus(`Fetch failed: ${e.message}. The source must allow CORS (GitHub raw / public Sheets do).`); }
     });
     function doParse() {
       parsed = parseData(byId('data').value);
-      if (!parsed.headers.length) return setStatus('No data — paste a table with a header row.');
+      if (!parsed.headers.length) return setStatus('No data. Paste a table with a header row.');
       renderPreview();
       rebuildControls();
       setStatus(`Parsed ${parsed.rows.length} rows, ${parsed.headers.length} columns. Map roles and render.`);

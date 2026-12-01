@@ -2,16 +2,16 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="OCR — Extract Text" description="Extract editable text from images or scanned PDFs in your browser — batch several files at once. Files never leave your device." mainClass="max-w-4xl">
+<BaseLayout title="OCR: Extract Text" description="Extract editable text from images or scanned PDFs in your browser, batch several files at once. Files never leave your device." mainClass="max-w-4xl">
   <article class="tool">
     <header class="thead">
       <p class="kick">Tools · Extract &amp; Analyze</p>
-      <h1>OCR — Extract Text</h1>
-      <p class="sub">Pull editable text out of images or scanned PDFs — several at once — then copy, edit, or download. Runs locally — nothing is uploaded.</p>
+      <h1>OCR: Extract Text</h1>
+      <p class="sub">Pull editable text out of images or scanned PDFs (several at once), then copy, edit, or download. Runs locally, so nothing is uploaded.</p>
       <a class="back" href="/tools/">Back to all tools</a>
     </header>
 
-    <div class="drop" id="drop"><input type="file" id="file" multiple accept="image/*,.pdf,application/pdf" /><div class="dl">Select images or PDFs</div><div class="ds">PNG, JPG, or scanned PDFs — pick several at once. Processing runs in your browser.</div></div>
+    <div class="drop" id="drop"><input type="file" id="file" multiple accept="image/*,.pdf,application/pdf" /><div class="dl">Select images or PDFs</div><div class="ds">PNG, JPG, or scanned PDFs. Pick several at once. Processing runs in your browser.</div></div>
 
     <div class="panel" id="settings" style="display:none;">
       <div class="row">
@@ -124,7 +124,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         await worker.terminate();
         renderResults(totalFiles);
         const failed = results.filter((r) => r.error).length;
-        $('status').textContent = `Done — ${totalFiles} ${totalFiles === 1 ? 'file' : 'files'}, ${totalPages} ${totalPages === 1 ? 'page/image' : 'pages'} read${failed ? `, ${failed} failed` : ''}.`;
+        $('status').textContent = `Done: ${totalFiles} ${totalFiles === 1 ? 'file' : 'files'}, ${totalPages} ${totalPages === 1 ? 'page/image' : 'pages'} read${failed ? `, ${failed} failed` : ''}.`;
         setProgress(1);
       } catch (err) {
         $('status').textContent = 'Error: ' + (err.message || err);
@@ -164,7 +164,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       }
     }
 
-    $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('out').value); $('status').textContent = 'Copied to clipboard.'; } catch { $('status').textContent = 'Copy failed — select and copy manually.'; } });
+    $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('out').value); $('status').textContent = 'Copied to clipboard.'; } catch { $('status').textContent = 'Copy failed. Select and copy manually.'; } });
     function downloadBlob(text, name, type) { const blob = new Blob([text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 15000); }
     $('dltxt').addEventListener('click', () => downloadBlob($('out').value, 'extracted.txt', 'text/plain'));
     $('dlmd').addEventListener('click', () => downloadBlob($('out').value, 'extracted.md', 'text/markdown'));

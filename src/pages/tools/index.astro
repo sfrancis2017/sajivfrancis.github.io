@@ -23,17 +23,17 @@ const tools = [
     desc: 'Export each page of a PDF as a high-resolution PNG or JPG.' },
 
   { title: 'Watermark PDF', href: '/tools/pdf-watermark/', category: 'Edit & Annotate', where: 'browser',
-    desc: 'Stamp text like “CONFIDENTIAL” across pages — diagonal or tiled, with opacity control.' },
+    desc: 'Stamp text like “CONFIDENTIAL” across pages, diagonal or tiled, with opacity control.' },
   { title: 'Page Numbers & Bates', href: '/tools/pdf-number/', category: 'Edit & Annotate', where: 'browser',
     desc: 'Add page numbers (Page X of Y) or sequential Bates numbering for legal/discovery.' },
 
   { title: 'Markdown → PDF & Word', href: '/tools/markdown-convert/', category: 'Convert', where: 'browser',
-    desc: 'Convert Markdown to PDF or Word — Mermaid diagrams and Plotly charts render precisely as images.' },
+    desc: 'Convert Markdown to PDF or Word. Mermaid diagrams and Plotly charts render precisely as images.' },
 
-  { title: 'OCR — Extract Text', href: '/tools/ocr/', category: 'Extract & Analyze', where: 'browser',
+  { title: 'OCR: Extract Text', href: '/tools/ocr/', category: 'Extract & Analyze', where: 'browser',
     desc: 'Pull editable text out of images or scanned PDFs (Tesseract). Copy, edit, or download as .txt/.md.' },
   { title: 'Image → Mermaid', href: '/tools/image-to-mermaid/', category: 'Extract & Analyze', where: 'server',
-    desc: 'Turn a picture of a diagram into editable Mermaid code with vision AI — rendered live.' },
+    desc: 'Turn a picture of a diagram into editable Mermaid code with vision AI, rendered live.' },
   { title: 'PowerPoint → Markdown', href: '/tools/pptx-to-markdown/', category: 'Convert', where: 'browser',
     desc: 'Extract slide titles, bullets, and notes from a .pptx into reusable Markdown.' },
 
@@ -48,11 +48,11 @@ const tools = [
     desc: 'Reverse pipeline: upload an Excel/CSV flow register and rebuild Mermaid + draw.io, split into application, database, and technology layers.' },
 
   { title: 'Companion Stage', href: '/tools/stage/', category: 'Create', where: 'server',
-    desc: 'Prototype: ask the library and get a scene — layout, data and the narration an avatar will speak. Test bed for the Gravitite stage (plan 10).' },
+    desc: 'Prototype: ask the library and get a scene: layout, data and the narration an avatar will speak.' },
   { title: 'Avatar Lab', href: '/tools/avatar-lab/', category: 'Create', where: 'browser',
-    desc: 'Spike: a rigged 3D avatar that idles, blinks and lip-syncs to spoken text — portable modules under /lab/avatar/lib for reuse.' },
+    desc: 'Spike: a rigged 3D avatar that idles, blinks and lip-syncs to spoken text, with portable modules under /lab/avatar/lib for reuse.' },
   { title: 'Avatar Maker', href: '/tools/avatar-maker/', category: 'Create', where: 'browser',
-    desc: 'Turn a portrait into a living 2.5D avatar — it breathes, blinks, and lip-syncs. Preview live, then export a reusable avatar package. Nothing is uploaded.' },
+    desc: 'Turn a portrait into a living 2.5D avatar that breathes, blinks, and lip-syncs. Preview live, then export a reusable avatar package. Nothing is uploaded.' },
   { title: 'Word Art / Banner', href: '/tools/word-art/', category: 'Create', where: 'server',
     desc: 'Turn text, a URL, or a document into a styled word-cloud banner for blog posts and whitepapers.' },
   { title: 'Map Maker', href: '/tools/map-maker/', category: 'Create', where: 'browser',
@@ -60,9 +60,9 @@ const tools = [
   { title: 'Chart Studio', href: '/tools/chart-studio/', category: 'Create', where: 'server',
     desc: 'Paste a table → map columns to roles → render a chart: world choropleth/globe, bar, line, scatter, pie, heatmap. Interactive Plotly or static Matplotlib/Seaborn; download PNG or copy a chart fence for the chat & whitepapers.' },
   { title: 'Doc Studio', href: 'https://chat.sajivfrancis.com/tools/docs/', category: 'Create', where: 'server',
-    desc: 'Edit Markdown with a live PDF preview and professional templates (whitepaper, consulting, modern, technical brief, academic) — server-rendered crisp PDFs with vector diagrams and fitted tables. Owner workspace (requires access).' },
-  { title: 'Diff — Compare Text', href: '/tools/diff/', category: 'Extract & Analyze', where: 'browser',
-    desc: 'Side-by-side or unified diff for code, Markdown, prompts, or ADR revisions — entirely in your browser.' },
+    desc: 'Edit Markdown with a live PDF preview and professional templates (whitepaper, consulting, modern, technical brief, academic), with server-rendered crisp PDFs, vector diagrams and fitted tables. Owner workspace (requires access).' },
+  { title: 'Diff: Compare Text', href: '/tools/diff/', category: 'Extract & Analyze', where: 'browser',
+    desc: 'Side-by-side or unified diff for code, Markdown, prompts, or ADR revisions, entirely in your browser.' },
 ];
 
 const CATEGORY_ORDER = ['Organize', 'Convert', 'Create', 'Edit & Annotate', 'Sign & Secure', 'Extract & Analyze', 'Architecture'];
@@ -73,7 +73,7 @@ const grouped = CATEGORY_ORDER
 
 <BaseLayout
   title="Tools"
-  description="Browser-first document and architecture tools. Files are processed locally — nothing is uploaded."
+  description="Browser-first document and architecture tools. Files are processed locally and nothing is uploaded."
   mainClass="max-w-3xl"
 >
   <HeroVideo src={heroVideo} class="max-w-3xl mb-8" />
@@ -84,7 +84,7 @@ const grouped = CATEGORY_ORDER
       <h1 class="mt-2 text-3xl md:text-4xl font-semibold tracking-tight leading-tight">Tools</h1>
       <p class="mt-3 text-base text-[var(--color-fg-muted)] max-w-2xl">
         Browser-first utilities for document-heavy work. Tools marked
-        <span class="badge-inline">🔒 In your browser</span> process files locally on your device — nothing is uploaded.
+        <span class="badge-inline">🔒 In your browser</span> process files locally on your device. Nothing is uploaded.
       </p>
     </header>
 

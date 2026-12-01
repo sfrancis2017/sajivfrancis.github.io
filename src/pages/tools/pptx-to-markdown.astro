@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="PowerPoint to Markdown" description="Extract the text and outline of a .pptx into clean, reusable Markdown — in your browser." mainClass="max-w-4xl">
+<BaseLayout title="PowerPoint to Markdown" description="Extract the text and outline of a .pptx into clean, reusable Markdown, in your browser." mainClass="max-w-4xl">
   <article class="tool">
     <header class="thead">
       <p class="kick">Tools · Convert</p>
@@ -72,7 +72,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       try {
         const zip = await JSZip.loadAsync(file);
         const slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => numOf(a) - numOf(b));
-        if (!slides.length) { $('status').textContent = 'No slides found — is this a .pptx?'; $('go').disabled = false; return; }
+        if (!slides.length) { $('status').textContent = 'No slides found. Is this a .pptx?'; $('go').disabled = false; return; }
         let md = '';
         try { const core = await zip.file('docProps/core.xml')?.async('string'); const t = core && core.match(/<dc:title>([^<]*)<\/dc:title>/); if (t && t[1].trim()) md += `# ${t[1].trim()}\n\n`; } catch {}
         const wantNotes = $('notes').checked;
@@ -89,7 +89,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         $('out').value = md.trim();
         $('outwrap').hidden = false;
         $('chars').textContent = `${slides.length} slides · ${$('out').value.length.toLocaleString()} chars`;
-        $('status').textContent = `Done — ${slides.length} slides.`;
+        $('status').textContent = `Done: ${slides.length} slides.`;
       } catch (err) { $('status').textContent = 'Error: ' + (err.message || err); } finally { $('go').disabled = false; }
     });
 

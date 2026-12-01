@@ -14,19 +14,19 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 // D19 seed: consent attestation is required before processing.
 ---
 
-<BaseLayout title="Avatar Maker" description="Turn a portrait into a live, talking 2.5D avatar — face detection, depth, blinks, and lip sync, entirely in your browser. Export a reusable avatar package." mainClass="max-w-4xl">
+<BaseLayout title="Avatar Maker" description="Turn a portrait into a live, talking 2.5D avatar: face detection, depth, blinks, and lip sync, entirely in your browser. Export a reusable avatar package." mainClass="max-w-4xl">
   <article class="tool">
     <header class="thead">
       <p class="kick">Tools · Create</p>
       <h1>Avatar Maker</h1>
-      <p class="sub">Upload a portrait — AI art or a photo — and get a living 2.5D avatar: it breathes, blinks, and lip-syncs. Everything runs in your browser; the image never leaves your device. Export a package you can drive with any audio.</p>
+      <p class="sub">Upload a portrait (AI art or a photo) and get a living 2.5D avatar: it breathes, blinks, and lip-syncs. Everything runs in your browser; the image never leaves your device. Export a package you can drive with any audio.</p>
       <a class="back" href="/tools/">Back to all tools</a>
     </header>
 
     <div class="drop" id="drop">
       <input type="file" id="file" accept="image/png,image/jpeg,image/webp" />
       <div class="dl">Select a portrait image</div>
-      <div class="ds">PNG, JPG, or WebP. Front-facing works best — head-and-shoulders or full body. Processed locally, never uploaded.</div>
+      <div class="ds">PNG, JPG, or WebP. Front-facing works best: head-and-shoulders or full body. Processed locally, never uploaded.</div>
     </div>
 
     <div class="panel" id="consentwrap" hidden>
@@ -49,7 +49,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
           <button class="btn" id="blink">Blink</button>
           <label class="f"><span>Mouth</span><input type="range" id="jaw" min="0" max="1" step="0.01" value="0" /></label>
           <label class="f"><span>Depth</span><input type="range" id="depthscale" min="0" max="0.3" step="0.005" value="0.12" /></label>
-          <div class="status" id="pstatus">Move your cursor over her for parallax. The talk test drives the mouth with a speech-like envelope — in production the jaw follows real audio.</div>
+          <div class="status" id="pstatus">Move your cursor over her for parallax. The talk test drives the mouth with a speech-like envelope. In production the jaw follows real audio.</div>
         </div>
       </div>
       <div class="row">

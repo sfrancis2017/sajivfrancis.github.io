@@ -8,7 +8,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
 
 <BaseLayout
   title="Map Maker"
-  description="Turn an outline, URL, document, or image into a mind map, concept map, or system map — generates Mermaid you can drop into docs, whitepapers, or the chat."
+  description="Turn an outline, URL, document, or image into a mind map, concept map, or system map, generating Mermaid you can drop into docs, whitepapers, or the chat."
   mainClass="max-w-6xl"
 >
   <article class="container">
@@ -185,7 +185,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
         byId('preview').innerHTML = svg;
         setStatus('Rendered.');
       } catch (e) {
-        byId('preview').innerHTML = `<div class="err">Couldn't render — check the input.\n${(e && e.message) ? e.message : e}</div>`;
+        byId('preview').innerHTML = `<div class="err">Couldn't render. Check the input.\n${(e && e.message) ? e.message : e}</div>`;
         setStatus('Render error.');
       }
     }
@@ -207,7 +207,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
     function getToolsToken() {
       let t = localStorage.getItem('tools-access-token');
       if (t) return t;
-      if (confirm('Map extraction runs on the tools server (owner only).\n\nOK = sign in with Access SSO (one-time; you’ll return here — do it before choosing a source).\nCancel = paste your TOOLS token manually.')) {
+      if (confirm('Map extraction runs on the tools server (owner only).\n\nOK = sign in with Access SSO (one-time; you’ll return here, so do it before choosing a source).\nCancel = paste your TOOLS token manually.')) {
         ownerSsoLogin();
         return null; // navigating away to sign in
       }
@@ -239,9 +239,9 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
         });
         if (r.status === 401) {
           localStorage.removeItem('tools-access-token');
-          throw new Error('Owner token rejected — click Generate again to re-enter.');
+          throw new Error('Owner token rejected. Click Generate again to re-enter.');
         }
-        if (!r.ok) throw new Error(`${r.status} — ${(await r.text()).slice(0, 200)}`);
+        if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
         const { mermaid: code } = await r.json();
         await renderCode(code);
         setStatus('Generated. Copy the Mermaid or download the SVG.');
@@ -276,7 +276,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
     byId('goBtn').addEventListener('click', () => (source === 'outline' ? render() : generate()));
     byId('copyBtn').addEventListener('click', async () => {
       if (!lastCode) return;
-      try { await navigator.clipboard.writeText(lastCode); setStatus('Mermaid copied — paste into a doc, whitepaper, or chat.'); }
+      try { await navigator.clipboard.writeText(lastCode); setStatus('Mermaid copied. Paste into a doc, whitepaper, or chat.'); }
       catch { setStatus('Copy failed.'); }
     });
     byId('svgBtn').addEventListener('click', () => {
@@ -295,13 +295,13 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
           body: JSON.stringify({ mermaid: lastCode, filename: `${model}-map` }),
         });
         if (r.status === 422) throw new Error((await r.json()).detail || 'unsupported diagram type');
-        if (!r.ok) throw new Error(`${r.status} — ${(await r.text()).slice(0, 160)}`);
+        if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 160)}`);
         const { filename, drawio } = await r.json();
         const blob = new Blob([drawio], { type: 'application/xml' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob); a.download = filename; a.click();
         URL.revokeObjectURL(a.href);
-        setStatus('Downloaded — open in draw.io / diagrams.net to edit the shapes.');
+        setStatus('Downloaded. Open in draw.io / diagrams.net to edit the shapes.');
       } catch (e) {
         setStatus(`draw.io export failed: ${e.message}`);
       } finally {

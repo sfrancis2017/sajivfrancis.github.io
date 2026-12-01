@@ -239,7 +239,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       const heartbeat = setInterval(() => {
         elapsed++;
         setBadge(id, 'working', `parsing ${fmtSize(fileSize)}... ${elapsed}s`);
-        setProgress(id, 0, `Reading PDF structure - ${elapsed}s elapsed`);
+        setProgress(id, 0, `Reading PDF structure, ${elapsed}s elapsed`);
       }, 1000);
 
       try {
@@ -304,7 +304,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         setSingleOutput(entry, '_kept', new Blob([arrayBuffer], { type: 'application/pdf' }));
         entry.status = 'skipped';
         hideProgress(id);
-        setBadge(id, 'skip', `under ${Math.round(targetBytes / 1024 / 1024)} MB - kept`);
+        setBadge(id, 'skip', `under ${Math.round(targetBytes / 1024 / 1024)} MB, kept`);
         finishCard(id, 'done-ok');
         $(`dl-card-${id}`).classList.add('visible');
         return;
@@ -327,12 +327,12 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
       try {
         for (const { quality, scale, label } of getQualityLadder()) {
           setBadge(id, 'working', label);
-          setProgress(id, 0, `${label} - starting (${numPages} pages)`);
+          setProgress(id, 0, `${label}: starting (${numPages} pages)`);
           const pdfDoc = await PDFLib.PDFDocument.create();
           let failed = false;
 
           for (let i = 1; i <= numPages; i++) {
-            setProgress(id, Math.round((i / numPages) * 100), `${label} - ${i} / ${numPages}`);
+            setProgress(id, Math.round((i / numPages) * 100), `${label}: ${i} / ${numPages}`);
             if (i % YIELD_EVERY === 0) await new Promise(r => setTimeout(r, 0));
 
             try {
@@ -373,7 +373,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
             const fs = $(`final-${id}`);
             fs.textContent = fmtSize(pdfBytes.length);
             fs.classList.add('reduced');
-            setBadge(id, 'ok', `-${pct}% - ${label}`);
+            setBadge(id, 'ok', `-${pct}%, ${label}`);
             finishCard(id, 'done-ok');
             $(`dl-card-${id}`).classList.add('visible');
             return;
@@ -411,7 +411,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         hideProgress(id);
         $(`arrow-${id}`).style.display = '';
         $(`final-${id}`).textContent = fmtSize(lastBytes.length) + ' !';
-        setBadge(id, 'warn', `still large (-${pct}%)${lastLabel ? ` - ${lastLabel}` : ''}`);
+        setBadge(id, 'warn', `still large (-${pct}%)${lastLabel ? `, ${lastLabel}` : ''}`);
         finishCard(id, 'done-warn');
         $(`dl-card-${id}`).classList.add('visible');
       } else {

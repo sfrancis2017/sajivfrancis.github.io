@@ -83,7 +83,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         const out = await doc.save();
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'application/pdf' })); a.download = mode === 'bates' ? 'bates.pdf' : 'numbered.pdf'; a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 20000);
-        $('status').textContent = `Done — ${count} pages numbered.`;
+        $('status').textContent = `Done: ${count} pages numbered.`;
       } catch (err) { $('status').textContent = 'Error: ' + (err.message || err); } finally { $('go').disabled = false; }
     });
   </script>

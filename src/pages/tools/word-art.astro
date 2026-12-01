@@ -97,7 +97,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
         <div class="url" id="urlBox" hidden></div>
 
         <div class="save" id="saveBox" hidden>
-          <h3>Save to site <span>— permanent banner (owner)</span></h3>
+          <h3>Save to site <span>(permanent banner, owner)</span></h3>
           <div class="save-grid">
             <label class="field"><span>Filename</span><input id="bannerName" placeholder="my-post-banner" /></label>
             <label class="field"><span>Alt text</span><input id="bannerAlt" placeholder="Word cloud of key themes" /></label>
@@ -152,11 +152,11 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
         const r = await fetch(`${API_BASE}/word-art/generate`, { method: 'POST', body: fd });
         if (!r.ok) {
           const msg = await r.text();
-          throw new Error(`${r.status} — ${msg.slice(0, 200)}`);
+          throw new Error(`${r.status}: ${msg.slice(0, 200)}`);
         }
         const { url } = await r.json();
         showResult(url);
-        setStatus('Done. Banner stored (7-day link) — copy the URL into your post frontmatter.');
+        setStatus('Done. Banner stored (7-day link). Copy the URL into your post frontmatter.');
       } catch (err) {
         setStatus(`Failed: ${err.message}`);
       } finally {
@@ -174,7 +174,7 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
       byId('saveBox').hidden = false;
       byId('copyBtn').onclick = async () => {
         try { await navigator.clipboard.writeText(url); setStatus('URL copied.'); }
-        catch { setStatus('Copy failed — select the URL manually.'); }
+        catch { setStatus('Copy failed. Select the URL manually.'); }
       };
     }
 
@@ -224,15 +224,15 @@ const API_BASE = import.meta.env.PUBLIC_TOOLS_API ?? 'https://tools-api.sajivfra
         });
         if (r.status === 401) {
           localStorage.removeItem('tools-access-token');
-          throw new Error('Owner token rejected — click Save again to re-enter it.');
+          throw new Error('Owner token rejected. Click Save again to re-enter it.');
         }
-        if (!r.ok) throw new Error(`${r.status} — ${(await r.text()).slice(0, 200)}`);
+        if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
         const { snippet, path } = await r.json();
         const box = byId('snippet');
         box.hidden = false;
         box.textContent = snippet;
         try { await navigator.clipboard.writeText(snippet); } catch (_) {}
-        setSave(`Committed ${path} — snippet copied. Paste it into your post frontmatter.`);
+        setSave(`Committed ${path}. Snippet copied. Paste it into your post frontmatter.`);
       } catch (e) {
         setSave(`Failed: ${e.message}`);
       } finally {

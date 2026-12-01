@@ -18,7 +18,7 @@ const MODEL_URL = '/lab/avatar/model.glb';
 ---
 <BaseLayout
   title="Companion Stage"
-  description="Owner-only prototype: ask the library and get a scene — a layout, the data, and the narration an avatar will speak. Test bed for the Gravitite stage."
+  description="Owner-only prototype: ask the library and get a scene: a layout, the data, and the narration an avatar will speak."
   mainClass="max-w-6xl"
 >
   <script type="importmap" is:inline>
@@ -108,7 +108,7 @@ const MODEL_URL = '/lab/avatar/model.glb';
 
     <section class="panel harness">
       <div class="track-head">
-        <h3>Turn log (plan 10 §8)</h3>
+        <h3>Turn log</h3>
         <span class="row-btns"><button id="csv" type="button" class="small-btn">Export CSV</button><button id="clear-log" type="button" class="small-btn">Clear</button></span>
       </div>
       <p id="log-summary" class="muted small"></p>
@@ -148,7 +148,7 @@ const MODEL_URL = '/lab/avatar/model.glb';
     // is male → Grok "leo"; a female avatar later → "ara". `?tts=<id>` overrides.
     const ttsVoice = params.get('tts') || 'leo';
     if (!getToken()) {
-      $('auth').innerHTML = 'Asking and speech need the owner token. <a href="#" id="sso">Sign in with Access</a> — or press Samples: layouts render and the avatar moves in silent mode.';
+      $('auth').innerHTML = 'Asking and speech need the owner token. <a href="#" id="sso">Sign in with Access</a>, or press Samples: layouts render and the avatar moves in silent mode.';
       $('sso').addEventListener('click', (e) => { e.preventDefault(); location.href = SSO_HANDOFF + '?redirect=' + encodeURIComponent(location.href); });
     }
 
@@ -241,8 +241,8 @@ const MODEL_URL = '/lab/avatar/model.glb';
     }
     function applyCorrection(mode, meta) {
       setMode(mode, { pinned: true });
-      if (!lastQuestion) { $('status').textContent = `Mode: ${mode} (pinned) — ask a question.`; return true; }
-      $('status').textContent = `Mode: ${mode} (pinned) — asking again…`;
+      if (!lastQuestion) { $('status').textContent = `Mode: ${mode} (pinned). Ask a question.`; return true; }
+      $('status').textContent = `Mode: ${mode} (pinned), asking again…`;
       ask(lastQuestion, { ...meta, correction: mode });
       return true;
     }
@@ -442,7 +442,7 @@ const MODEL_URL = '/lab/avatar/model.glb';
             my.early = { text, atMs, audio: silent ? null : voice.speak(text, { voice: ttsVoice }) }; // TTS starts now, before the data
             rec.first_line_worker_ms = atMs;
             $('narration').innerHTML = `<li class="current early">${text.replace(/</g, '&lt;')}</li>`;
-            $('status').textContent = 'First line in — speaking while the data arrives…';
+            $('status').textContent = 'First line in, speaking while the data arrives…';
             if (silent) { mark('line1_ms'); return; }
             const start = () => { if (turn !== my) return; narrT0 = now(); lineOffset = 0; my.earlyPlay = player.play([{ id: 'early', text, focus: null, audio: my.early.audio }]); };
             my.early.audio.then(() => {
@@ -455,7 +455,7 @@ const MODEL_URL = '/lab/avatar/model.glb';
         // dropped connection) — seen once in the founder's 2026-11-12 run.
         const out = await fetchTurn(question, opts).catch((e) => {
           if (e?.name === 'AbortError' || turn !== my || my.early) throw e;
-          rec.retried = true; $('status').textContent = `Connection dropped (${e?.message ?? e}) — retrying…`;
+          rec.retried = true; $('status').textContent = `Connection dropped (${e?.message ?? e}), retrying…`;
           return fetchTurn(question, opts);
         });
         clearTimeout(lateTimer);

@@ -4,7 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Sign PDF"
-  description="Sign one page, initial the rest, and date them — entirely in your browser. Nothing is uploaded; signatures are stored only on your device."
+  description="Sign one page, initial the rest, and date them, entirely in your browser. Nothing is uploaded; signatures are stored only on your device."
   mainClass="max-w-7xl"
 >
   <!-- Signature fonts for the "type" mode -->
@@ -18,7 +18,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
     <header class="splitter-head">
       <p class="splitter-kicker">Tools · Sign &amp; Secure</p>
       <h1>Sign PDF</h1>
-      <p class="splitter-subtitle">Sign one page, initial the others, add a date. Drag stamps onto the page. Nothing is uploaded — signatures are saved only on this device.</p>
+      <p class="splitter-subtitle">Sign one page, initial the others, add a date. Drag stamps onto the page. Nothing is uploaded, and signatures are saved only on this device.</p>
       <a class="back-link" href="/tools/">Back to all tools</a>
     </header>
 
@@ -90,7 +90,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
             <div class="drop-zone drop-zone-sm" id="sig-drop">
               <input type="file" id="sig-file" accept="image/png,image/jpeg" />
               <div class="drop-label">Upload an image</div>
-              <div class="drop-sub">A phone photo of your signature on paper works — the paper background is removed automatically.</div>
+              <div class="drop-sub">A phone photo of your signature on paper works, and the paper background is removed automatically.</div>
             </div>
           </div>
 
@@ -780,9 +780,9 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
         const n = placements.length, pg = new Set(placements.map((p) => p.page)).size;
         const summary = `${n} stamp${n === 1 ? '' : 's'} on ${pg} page${pg === 1 ? '' : 's'}`;
         const saved = await saveAs(blob, name);
-        if (saved === 'cancelled') status('Save cancelled — nothing was written. Click again to save.');
-        else if (saved === 'picker') status(`Done — ${summary}. Saved as ${name}.${formNote}`);
-        else status(`Done — ${summary}. Downloaded ${name} to your browser's download folder.${formNote}`);
+        if (saved === 'cancelled') status('Save cancelled. Nothing was written. Click again to save.');
+        else if (saved === 'picker') status(`Done: ${summary}. Saved as ${name}.${formNote}`);
+        else status(`Done: ${summary}. Downloaded ${name} to your browser's download folder.${formNote}`);
       } catch (err) {
         status(`Error: ${err.message || 'Failed to sign PDF.'}`);
       } finally { updateButtons(); }

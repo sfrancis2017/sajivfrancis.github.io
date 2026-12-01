@@ -12,7 +12,7 @@ const SAMPLE_TEXT =
 ---
 <BaseLayout
   title="Avatar Lab"
-  description="Owner-only spike: a rigged 3D avatar that idles, blinks and speaks docs summaries — the test bed for the voice tour and for Gravitite guides."
+  description="Owner-only spike: a rigged 3D avatar that idles, blinks and speaks docs summaries. It is the test bed for the voice tour."
   mainClass="max-w-6xl"
 >
   <script type="importmap" is:inline>
@@ -150,7 +150,7 @@ const SAMPLE_TEXT =
         $('speak-status').textContent = 'Speaking.';
         a.addEventListener('ended', () => { $('speak-status').textContent = 'Done.'; }, { once: true });
       } catch (err) {
-        $('speak-status').textContent = err?.status === 401 ? 'Token rejected — sign in again.' : `Failed: ${err?.message ?? err}`;
+        $('speak-status').textContent = err?.status === 401 ? 'Token rejected. Sign in again.' : `Failed: ${err?.message ?? err}`;
       } finally { $('speak').disabled = false; }
     });
   </script>
